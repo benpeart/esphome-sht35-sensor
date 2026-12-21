@@ -1,0 +1,23 @@
+# Secrets and local-only files
+secrets.yaml
+CLAUDE.local.md
+CLAUDE.md
+
+# ESPHome build output
+.esphome/
+.pioenvs/
+.piolibdeps/
+
+# Firmware and flash images (flash dumps can contain Wi-Fi credentials)
+*.bin
+*.elf
+backups/
+.esphome-fw/
+
+# Python / editor noise
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+.vscode/
+.idea/

@@ -1,0 +1,2 @@
+# Used by CI and for local validation (esphome config / compile). The config was built with 2026.12.1.
+esphome>=2026.12.1

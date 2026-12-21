@@ -1,0 +1,75 @@
+# ESP8266 (WeMos/Lolin D1 mini) + SHT35 (SHT3x-DIS) I2C temperature/humidity module -> Home Assistant (ESPHome native API)
+#
+# Wiring (module pin -> D1 mini pin):
+#   VCC -> 3V3
+#   GND -> G
+#   SDA -> D2 (GPIO4)
+#   SCL -> D1 (GPIO5)
+# The module has SMD parts next to SCL and SDA that are probably pull-ups (not confirmed). If the I2C scan finds nothing and the
+# wiring is right, try adding 4.7k-10k pull-ups from SDA and SCL to 3V3.
+# The module is expected at the default SHT3x I2C address 0x44 (0x45 if its address pad is set; the I2C scan will tell).
+#
+# Secrets: wifi_ssid and wifi_password come from secrets.yaml (see secrets.yaml.example). Never commit secrets.yaml.
+substitutions:
+  name: sht35-sensor
+  friendly_name: SHT35 Sensor
+  # Prefix shown on the Home Assistant entities. Change to the room/location where the sensor is installed.
+  location: Basement
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp8266:
+  board: d1_mini
+
+logger:
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # No fast_connect on purpose: ESPHome scans and joins the strongest access point, and roams afterwards.
+  power_save_mode: none
+
+api:
+  # Optional hardening (not enabled in the validated/flashed build): encrypt the Home Assistant API connection.
+  # Add `api_key` to secrets.yaml (generate one with `esphome` dashboard or `openssl rand -base64 32`), then:
+  # encryption:
+  #   key: !secret api_key
+
+ota:
+  - platform: esphome
+    # Optional hardening (not enabled in the validated/flashed build):
+    # password: !secret ota_password
+
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+  scan: true        # first boot: the log should report an I2C device at address 0x44 (or 0x45)
+
+sensor:
+  - platform: sht3xd
+    address: 0x44
+    update_interval: 60s
+    temperature:
+      name: "${location} Temperature"
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    humidity:
+      name: "${location} Humidity"
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+
+  - platform: wifi_signal
+    name: "${friendly_name} Wi-Fi Signal"
+    update_interval: 120s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: "${friendly_name} Uptime"
+    entity_category: diagnostic

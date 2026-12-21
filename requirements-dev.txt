@@ -1,0 +1,4 @@
+# Offline repository checks (tests/). ESPHome itself is installed separately in CI; see requirements-esphome.txt.
+pytest>=8
+pyyaml>=6
+pillow>=10
